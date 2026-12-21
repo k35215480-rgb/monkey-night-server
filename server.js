@@ -1,6 +1,10 @@
 // Monkey Night room server: relays player state between players in the same room.
-const http=require('http'),{WebSocketServer}=require('ws');
-const srv=http.createServer((q,r)=>{r.writeHead(200);r.end('Monkey Night server is running')});
+const http=require('http'),fs=require('fs'),path=require('path'),{WebSocketServer}=require('ws');
+const srv=http.createServer((q,r)=>{
+ // serves the game page (index.html) from this same folder
+ fs.readFile(path.join(__dirname,'index.html'),(e,d)=>{
+  if(e){r.writeHead(200,{'Content-Type':'text/plain'});r.end('Monkey Night server is running');return}
+  r.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});r.end(d)})});
 const wss=new WebSocketServer({server:srv}),rooms=new Map();let n=0;
 wss.on('connection',(ws,req)=>{
  const u=new URL(req.url,'http://x'),room=(u.searchParams.get('room')||'PUBLIC').slice(0,12);
