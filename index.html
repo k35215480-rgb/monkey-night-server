@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><title>ApeX</title>
 <meta name="claude:search" content="ApeX is a scary multiplayer VR tag game in the style of Gorilla Tag. You play a cute monkey, swing your arms to move, join friends with a room code on a lobby computer, buy fur colors and hats in a shop, and play Be the Monster or Infection rounds in a dark forest. Works on a Quest browser or desktop.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#05060c"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">
 <style>
 :root{--bg:#05060c;--fg:#f3e9d2;--ac:#ff5a3c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#05060c;--fg:#f3e9d2;--ac:#ff5a3c}}
@@ -15,7 +16,7 @@ canvas#c{display:block;width:100%;height:100%}
 #mb{background:#2a6a3a;margin-right:8px}
 </style></head><body>
 <canvas id="c"></canvas><canvas id="hud" width="256" height="160"></canvas>
-<div id="bar"><button id="mb">Enable microphone</button><button id="vr" disabled>Checking VR…</button><div>Desktop: drag to look · WASD move · Space jump · click keys and shop · or type digits + Enter for a room code<br>VR: touch the ground or trees with your hands and push to swing around · trigger curls your first finger, grip curls the other two · close either to grab, open to let go · hold ore behind your head to bag it · desktop: click grabs, F bags ore, Q lets go</div></div>
+<div id="bar"><button id="mb">Enable microphone</button><button id="vr" disabled>Checking VR…</button><div><a href="/privacy.html" target="_blank" style="color:#9ab">Privacy &amp; Terms</a> · Desktop: drag to look · WASD move · Space jump · click keys and shop · or type digits + Enter for a room code<br>VR: touch the ground or trees with your hands and push to swing around · trigger curls your first finger, grip curls the other two · close either to grab, open to let go · hold ore behind your head to bag it · desktop: click grabs, F bags ore, Q lets go</div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),Y=V(0,1,0);
@@ -24,7 +25,7 @@ const sv={coins:30,own:['Brown'],fur:0x8b5a2b,hat:'',av:'',face:'',back:'',glow:
 try{Object.assign(sv,JSON.parse(localStorage.getItem('mk')||'{}'))}catch(e){}
 if(!Array.isArray(sv.bag))sv.bag=[];sv.bag=sv.bag.filter(x=>Number.isFinite(x)).slice(0,BAGMAX);
 const save=()=>{try{localStorage.setItem('mk',JSON.stringify(sv))}catch(e){}};
-let isOwner=false,isMod=false,ownerId=null;const MOD_H='e85807040e64647fc69daf1ca6adb5d19f7c48da690bc6b8be8001e4d3f5777b',isStaff=()=>isOwner||isMod;const myHat=()=>sv.hat==='o'&&!isOwner?'':sv.hat,myEx=()=>({x:sv.face,k:sv.back,g:sv.glow,m:sv.mon,p:sv.hold,e:sv.hand}),GL={a:0x44ddff,f:0xff6a1a,t:0x66ff44,y:0xb050ff,g:0xffd84a,z:0xff2ad4,s:0xffffff};
+let isOwner=false,isMod=false,ownerId=null;const MOD_H='cddf9a8d2dd566986d09f8161f1d6a0cf6873717f980170dd67d86419dacb6bd',isStaff=()=>isOwner||isMod;const myHat=()=>sv.hat==='o'&&!isOwner?'':sv.hat,myEx=()=>({x:sv.face,k:sv.back,g:sv.glow,m:sv.mon,p:sv.hold,e:sv.hand}),GL={a:0x44ddff,f:0xff6a1a,t:0x66ff44,y:0xb050ff,g:0xffd84a,z:0xff2ad4,s:0xffffff};
 const fmt=n=>n>=1e15?+(n/1e15).toFixed(2)+'Qa':n>=1e12?+(n/1e12).toFixed(2)+'T':n>=1e9?+(n/1e9).toFixed(2)+'B':n>=1e6?+(n/1e6).toFixed(1)+'M':n>=1e4?+(n/1e3).toFixed(1)+'K':String(Math.floor(n));
 const myId=Math.random().toString(36).slice(2,9);
 let conn=true,uid=null,code='',room=null,roomState='wait',rname='',unPeers=null,R=null,peers=[],role='lobby',mode='mon',round=null,lastRid='',msg='',msgT=0,tagged=new Set(),canTag=0,near=99,hb=0;
@@ -417,7 +418,7 @@ for(let i=0;i<2;i++){const c=ren.xr.getController(i);c.addEventListener('connect
 const hc=$('#hud'),hx=hc.getContext('2d'),htex=new THREE.CanvasTexture(hc),hp=new THREE.Mesh(new THREE.PlaneGeometry(.16,.1),new THREE.MeshBasicMaterial({map:htex,fog:false}));hp.position.set(0,.03,.08);hp.rotation.x=-1.1;
 function hud(){hx.fillStyle='rgba(5,5,12,.85)';hx.fillRect(0,0,256,160);hx.font='bold 17px sans-serif';const t=round?Math.max(0,round.end-Date.now())/1e3|0:0;
  const L=[['ROOM '+(R?rname+' ONLINE':(code||'----')+' OFFLINE'),'#f3e9d2'],['PLAYERS '+(peers.length+1)+'  BAG '+sv.bag.length+'/'+BAGMAX,'#f3e9d2'],[{lobby:'LOBBY',run:mode==='hunt'?'SURVIVE! Run!':mode==='coin'?'COINS '+score:mode==='race'?'RING '+cpN+' of 8':mode==='tag'?'RUN! Avoid IT':'RUN! Avoid the monster',mon:mode==='tag'?'YOU ARE IT! Tag!':'YOU ARE THE MONSTER',out:'CAUGHT - ghost'}[role],role==='mon'?'#ff5a3c':'#8fd3ff'],[round?'TIME '+t+'s '+curMap.n:'MODE '+MODES[mode][0],'#f3e9d2'],['COINS '+fmt(sv.coins),'#ffd75a'],[Date.now()<msgT?msg:'','#ff9f6a']];
- L.forEach((l,i)=>{hx.fillStyle=l[1];hx.fillText(l[0],10,24+i*25,240)});hx.font='11px sans-serif';hx.fillStyle='#8f8';hx.fillText(dbg,10,156,240);if(mr){hx.fillStyle='#f33';hx.beginPath();hx.arc(240,16,7,0,6.3);hx.fill()}htex.needsUpdate=true}
+ L.forEach((l,i)=>{hx.fillStyle=l[1];hx.fillText(l[0],10,24+i*25,240)});if(mr){hx.fillStyle='#f33';hx.beginPath();hx.arc(240,16,7,0,6.3);hx.fill()}htex.needsUpdate=true}
 let yaw=0,pitch=0,jv=0,dragged=0,sitS=null;const keys={},ray=new THREE.Raycaster(),cv=$('#c');
 addEventListener('keydown',e=>{keys[e.code]=true;if(/^(Digit|Numpad)\d$/.test(e.code)&&code.length<40){code+=e.code.slice(-1);scr()}if(e.code==='Backspace'){code=code.slice(0,-1);scr()}if(e.code==='Enter')join()});addEventListener('keyup',e=>keys[e.code]=false);
 cv.addEventListener('pointerdown',()=>dragged=0);
@@ -1225,7 +1226,7 @@ window.wallPush=function(hdp,Hh){let dx=0,dz=0;const ring=(cx,cz,R,door)=>{const
 introStart();ren.xr.addEventListener('sessionstart',()=>{wake();micInit();setTimeout(()=>window.introStart(),700)});
 applyLobby();
 // ---------- owner word (for your own website, where there is no claude.ai sign-in)
-const OWNER_H='4986154f5acef4c9dbb1ff58b003566c0e0b691069b923e4459aed00d9410ec2';
+const OWNER_H='4e3666f20a5783fd6596660ff716a444e9b51cdef9c01bd54eb74386dfc1d462';
 async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('mk|'+t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function grantOwner(){isOwner=true;sv.coins=Math.max(sv.coins,1e15);if(!sv.ownerSeen){sv.ownerSeen=1;sv.hat='o'}save();shopD();rebuildMe();rebuildPrev();rebuildMirror();hud();flash('OWNER unlocked. Press Y on your left controller for the menu',6000)}
 function grantMod(){isMod=true;rebuildMe();flash('MOD unlocked: staff room + Staff Menu (Y button)',6000)}
@@ -1258,4 +1259,5 @@ shopD();rebuildPrev();modeD();scr();hud();boardD();
  if(isMod&&!isOwner){rebuildMe();flash('Welcome, MOD! Staff room + Staff Menu (Y button)',5000)}
  if(isOwner){if(uid)ownerId=uid;sv.coins=Math.max(sv.coins,1e15);if(!sv.ownerSeen){sv.ownerSeen=1;sv.hat='o'}save();shopD();rebuildMe();rebuildPrev();rebuildMirror();hud();flash('Welcome, OWNER! 1 quadrillion coins + OWNER ONLY hat',6000)}
  scr();if(!isOwner)flash('Use the computer to join a room',4000)})();
+;try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{})}catch(e){}
 </script></body></html>
