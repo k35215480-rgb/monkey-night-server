@@ -259,18 +259,18 @@ function buy(it){if(it.t==='u'){bunBuy(it);return}const st=itemState(it);if(it.b
 function mkPet(fur,dx,hv){
  const g=new THREE.Group(),c=new THREE.Color(fur),lite=c.clone().lerp(new THREE.Color(0xffffff),.55),dark=c.clone().multiplyScalar(.8);
  const M=(col,r)=>new THREE.MeshStandardMaterial({color:col,roughness:r==null?.95:r}),fm=M(c),lm=M(lite),dm=M(dark),pk=M(0xff9fb8),ink=M(0x14101c,.2),wh=M(0xffffff,.2),ln=M(0x3a2230,.5);
- const S=(rad,m,x,y,z,sx,sy,sz,p)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(rad,32,24),m);o.position.set(x,y,z);o.scale.set(sx||1,sy||1,sz||1);(p||g).add(o);return o};
- S(.098,fm,0,.172,0,1.14,1.02,1.04);                  // big round head
+ const S=(rad,m,x,y,z,sx,sy,sz,p)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(rad,rad>.06?44:26,rad>.06?30:18),m);o.position.set(x,y,z);o.scale.set(sx||1,sy||1,sz||1);(p||g).add(o);return o};
+ S(.102,fm,0,.172,0,1.14,1.02,1.04);                  // big round head
  S(.07,lm,0,.152,.058,1.25,.95,.62);                  // face patch
  S(.045,lm,0,.131,.098,1.2,.7,.5);                    // muzzle
  S(.08,fm,0,.07,-.004,.82,1.0,.8);                  // slim body
  S(.05,lm,0,.07,.05,.8,1.05,.4);                      // belly
  S(.06,fm,0,.108,.0,1,.7,.85);                        // neck blend
  const eyes=[-1,1].map(k=>{const e=new THREE.Group();e.position.set(k*.04,.171,.097);g.add(e);
-  const b=new THREE.Mesh(new THREE.SphereGeometry(.029,24,18),ink);b.scale.set(1,1.12,.55);e.add(b);
-  const s1=new THREE.Mesh(new THREE.SphereGeometry(.012,12,10),wh);s1.position.set(.009,.013,.013);e.add(s1);
+  const b=new THREE.Mesh(new THREE.SphereGeometry(.033,28,20),ink);b.scale.set(1,1.12,.55);e.add(b);
+  const s1=new THREE.Mesh(new THREE.SphereGeometry(.014,14,10),wh);s1.position.set(.01,.015,.014);e.add(s1);
   const s2=new THREE.Mesh(new THREE.SphereGeometry(.006,10,8),wh);s2.position.set(-.01,-.009,.014);e.add(s2);return e});
- [-1,1].forEach(k=>{S(.021,M(0xff8aa8,.9),k*.07,.14,.094,1,.6,.35);
+ [-1,1].forEach(k=>{S(.026,M(0xff8aa8,.9),k*.07,.14,.094,1,.6,.35);
   S(.037,fm,k*.112,.188,-.008,.78,1,1);S(.023,pk,k*.116,.188,.003,.5,1,1);   // round ears
   const sm=new THREE.Mesh(new THREE.TorusGeometry(.009,.003,8,12,Math.PI),ln);sm.rotation.z=Math.PI;sm.position.set(k*.0095,.127,.123);sm.userData.sm=1;g.add(sm)});
  S(.009,ln,0,.142,.121,1.2,.8,.8);
@@ -284,8 +284,15 @@ function mkPet(fur,dx,hv){
   S(.03,lm,0,-.068,.004,1,.95,1,lo);                                            // hand pad
   [-1,0,1].forEach(f=>S(.0095,lm,f*.016,-.088,.012,1,1,1,lo));                  // tiny fingers
   a.rotation.z=k*.22;lo.rotation.x=-.5;a.userData.lo=lo;a.userData.k=k;return a});
- const tail=new THREE.Mesh(new THREE.TorusGeometry(.046,.0115,10,28,Math.PI*1.4),fm);tail.rotation.y=Math.PI/2;tail.position.set(0,.045,-.078);g.add(tail);
- S(.014,lm,0,.045,-.078+.0001,0,0,0);
+ // chubby legs + diaper
+ [-1,1].forEach(k=>{S(.027,fm,k*.034,.03,.012,1,1.15,1.1);S(.021,lm,k*.036,.008,.04,1.05,.55,1.35)});
+ {const dm2=M(0xfdfdff,.75),bl=M(0x7fc8ff,.6);
+  S(.078,dm2,0,.05,-.003,1.08,.62,.96);                                   // puffy diaper
+  S(.058,dm2,0,.047,-.034,1.1,.72,.8);                                    // fluffy back
+  const wb=new THREE.Mesh(new THREE.TorusGeometry(.073,.0075,10,36),bl);wb.rotation.x=Math.PI/2;wb.position.set(0,.078,-.003);wb.scale.set(1.02,.92,1);g.add(wb);   // blue waistband
+  [-1,1].forEach(k=>{S(.011,bl,k*.04,.072,.068,1.5,.9,.5);});            // tape tabs
+  S(.009,M(0xffd75a,.5),0,.052,.078,1.2,1.2,.5)}                         // tiny duck badge
+ const tail=new THREE.Mesh(new THREE.TorusGeometry(.04,.0115,10,28,Math.PI*1.4),fm);tail.rotation.y=Math.PI/2;tail.position.set(0,.07,-.094);g.add(tail);
  [-1,1].forEach(i=>S(.012,fm,i*.011,.274,.01,1,1.5,1).rotation.z=-i*.4);
  if(dx){S(.016,M(0xffffff,.2),-.04,.178,.103,1,1,.5);S(.016,M(0xffffff,.2),.04,.178,.103,1,1,.5);eyes.forEach(e=>e.scale.set(1.18,1.18,1));
   [-1,1].forEach(k=>S(.026,M(0xff6f95,.9),k*.075,.138,.093,1,.55,.3));
